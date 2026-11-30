@@ -339,7 +339,7 @@ const snap=()=>{undo.push(JSON.stringify(dr()));redo=[]};
 
 /* ===== ChartRenderer ===== */
 const cv=$("#cv"),ctx=cv.getContext("2d");let W=0,H=0,dpr=1,dirty=true,PW=0,PH=0;const AX=70,TX=24;
-let geo={};
+let geo={b:[],step:10,first:0,i0:0,i1:-1,lo:0,hi:1,range:1};
 function resize(){dpr=window.devicePixelRatio||1;const r=$("#wrap").getBoundingClientRect();W=Math.max(240,r.width);H=Math.max(200,r.height);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);PW=Math.max(100,W-AX);PH=Math.max(100,H-TX);dirty=true}
 function calc(){const b=bars(),v=VP();const vis=Math.min(Math.max(v.vis,8),Math.max(1000,b.length));v.vis=vis;
  const step=PW/vis,re=(b.length-1)+v.right,first=re-vis;
@@ -408,7 +408,7 @@ function hit(p){let best=null,bd=8;if(!geo.b)return null;for(const d of dr()){if
   if(d.type==="hline"){const dd=Math.abs(pts[0].y-p.y);if(dd<bd){bd=dd;best=d}}
   else if(pts.length>1){const[a,c]=pts;let dd;if(d.type==="trend")dd=segDist(p,a,c);else{const x0=Math.min(a.x,c.x),x1=Math.max(a.x,c.x),y0=Math.min(a.y,c.y),y1=Math.max(a.y,c.y);dd=(p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1)?0:99}if(dd<bd){bd=dd;best=d}}}return best}
 function segDist(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1;let t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
-function world(p){let t=geo.b[0]?.t||0;const i=IX(p.x),b=geo.b,st=tfObj()[2]*1000;
+function world(p){if(!geo.b||!geo.b.length)return{t:Date.now(),p:PX(p.y)||0};let t=geo.b[0]?.t||0;const i=IX(p.x),b=geo.b,st=tfObj()[2]*1000;
  if(i<=0)t=b[0].t+i*st;else if(i>=b.length-1)t=b[b.length-1].t+(i-b.length+1)*st;else{const f=Math.floor(i);t=b[f].t+(i-f)*(b[f+1].t-b[f].t)}
  let pr=PX(p.y);if(S.magnet){const c=b[Math.round(i)];if(c){const o=[c.o,c.h,c.l,c.c];pr=o.reduce((a,x)=>Math.abs(x-pr)<Math.abs(a-pr)?x:a)}}return{t,p:pr}}
 cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);cancelAnimationFrame(fling);vel=0;const z=zone(p);
